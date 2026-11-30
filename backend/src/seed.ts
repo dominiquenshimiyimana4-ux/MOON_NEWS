@@ -37,29 +37,19 @@ const seedData = async () => {
     await Comment.deleteMany({});
     console.log('Cleared existing data');
 
-    // Create users. Every seeded account password must come from the environment;
-    // the seeder never contains reusable default credentials.
-    const requiredEnv = (key: string): string => {
-      const value = process.env[key]?.trim();
-      if (!value) throw new Error(`${key} must be configured before seeding.`);
-      return value;
-    };
-
+    // Create users
+    const hashedPassword = await hashPassword('password123');
+    // Admin password is read only from the environment and stored as a bcrypt hash.
     const adminPassword = await hashPassword(rawAdminPassword);
+    // Staff accounts for the author studio and the advertiser dashboard.
+    // Like the admin, they come from the environment and only the bcrypt hash
+    // is stored, so the same credentials work against the frontend login form.
     const authorName = process.env.AUTHOR_NAME ?? 'Moon News Author';
-    const authorEmail = requiredEnv('AUTHOR_EMAIL').toLowerCase();
-    const authorPassword = await hashPassword(requiredEnv('AUTHOR_PASSWORD'));
+    const authorEmail = (process.env.AUTHOR_EMAIL ?? 'authormoonnews@gmail.com').toLowerCase();
+    const authorPassword = await hashPassword(process.env.AUTHOR_PASSWORD ?? 'Author01');
     const advertiserName = process.env.ADVERTISER_NAME ?? 'Moon News Advertiser';
-    const advertiserEmail = requiredEnv('ADVERTISER_EMAIL').toLowerCase();
-    const advertiserPassword = await hashPassword(requiredEnv('ADVERTISER_PASSWORD'));
-    const editorEmail = requiredEnv('EDITOR_EMAIL').toLowerCase();
-    const editorPassword = await hashPassword(requiredEnv('EDITOR_PASSWORD'));
-    const journalist1Email = requiredEnv('JOURNALIST1_EMAIL').toLowerCase();
-    const journalist1Password = await hashPassword(requiredEnv('JOURNALIST1_PASSWORD'));
-    const journalist2Email = requiredEnv('JOURNALIST2_EMAIL').toLowerCase();
-    const journalist2Password = await hashPassword(requiredEnv('JOURNALIST2_PASSWORD'));
-    const readerEmail = requiredEnv('READER_EMAIL').toLowerCase();
-    const readerPassword = await hashPassword(requiredEnv('READER_PASSWORD'));
+    const advertiserEmail = (process.env.ADVERTISER_EMAIL ?? 'advertisermoonnews@gmail.com').toLowerCase();
+    const advertiserPassword = await hashPassword(process.env.ADVERTISER_PASSWORD ?? 'advertiser02');
     const users = await User.insertMany([
       {
         name: process.env.ADMIN_NAME ?? 'Dominique Nshimiyimana',
@@ -84,30 +74,30 @@ const seedData = async () => {
       },
       {
         name: 'Editor User',
-        email: editorEmail,
-        password: editorPassword,
+        email: 'editor@moonnews.rw',
+        password: hashedPassword,
         role: 'editor',
         avatar: 'https://picsum.photos/seed/editor/100/100',
       },
       {
         name: 'Author One',
-        email: journalist1Email,
-        password: journalist1Password,
+        email: 'author1@moonnews.rw',
+        password: hashedPassword,
         role: 'journalist',
         avatar: 'https://picsum.photos/seed/author1/100/100',
       },
     
       {
         name: 'Author Two',
-        email: journalist2Email,
-        password: journalist2Password,
+        email: 'author2@moonnews.rw',
+        password: hashedPassword,
         role: 'journalist',
         avatar: 'https://picsum.photos/seed/author2/100/100',
       },
       {
         name: 'Reader User',
-        email: readerEmail,
-        password: readerPassword,
+        email: 'reader@moonnews.rw',
+        password: hashedPassword,
         role: 'reader',
         avatar: 'https://picsum.photos/seed/reader/100/100',
       },
@@ -291,9 +281,9 @@ const seedData = async () => {
     console.log(`- Admin:      ${adminEmail} (ADMIN_EMAIL / ADMIN_PASSWORD)`);
     console.log(`- Author:     ${authorEmail} (AUTHOR_EMAIL / AUTHOR_PASSWORD)`);
     console.log(`- Advertiser: ${advertiserEmail} (ADVERTISER_EMAIL / ADVERTISER_PASSWORD)`);
-    console.log(`- Editor:     ${editorEmail} (EDITOR_EMAIL / EDITOR_PASSWORD)`);
-    console.log(`- Journalist: ${journalist1Email} (JOURNALIST1_EMAIL / JOURNALIST1_PASSWORD)`);
-    console.log(`- Reader:     ${readerEmail} (READER_EMAIL / READER_PASSWORD)`);
+    console.log('- Editor:     editor@moonnews.rw (password123)');
+    console.log('- Journalist: author1@moonnews.rw (password123)');
+    console.log('- Reader:     reader@moonnews.rw (password123)');
 
     process.exit(0);
   } catch (error) {

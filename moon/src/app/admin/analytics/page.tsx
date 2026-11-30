@@ -30,14 +30,18 @@ const RANGES: { key: TrafficRange; label: string }[] = [
 ];
 
 export default function AdminAnalyticsPage() {
-  const { snapshot, range, setRange, loading, error, onlineNow, refresh } = useAnalytics("7d");
+  const { snapshot, range, setRange, loading, error, onlineNow, feed, refresh } = useAnalytics("7d");
 
   const stats = snapshot?.stats;
 
   // Traffic series -> chart data (visitors). Page views shown as a second line
   // label inside the same chart card.
-  const chartData = useMemo(
+  const visitorChartData = useMemo(
     () => (snapshot?.traffic.points ?? []).map((p) => ({ label: p.label, value: p.visitors })),
+    [snapshot]
+  );
+  const pageViewChartData = useMemo(
+    () => (snapshot?.traffic.points ?? []).map((p) => ({ label: p.label, value: p.pageViews })),
     [snapshot]
   );
 
@@ -190,11 +194,102 @@ export default function AdminAnalyticsPage() {
               Loading traffic…
             </div>
           ) : (
-            <AreaChart data={chartData} />
+            <AreaChart data={visitorChartData} />
           )}
           <p className="mt-3 text-xs text-[rgb(var(--text-muted))]">
             Unique visitors per {range === "today" ? "hour" : range === "12m" ? "month" : "day"}.
           </p>
+        </ChartCard>
+      </div>
+
+      {/* Live visitor activity */}
+      <div className="card mt-6 overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-serif text-base font-bold">Live visitor activity</h3>
+            <p className="mt-1 text-xs text-[rgb(var(--text-muted))]">
+              Real reader activity recorded today. Staff/admin pages are excluded.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+              {feed?.onlineNow ?? onlineNow} online
+            </span>
+            <span className="rounded-full bg-[rgb(var(--bg-subtle))] px-2.5 py-1 text-[rgb(var(--text-muted))]">
+              {feed?.visitorsToday ?? stats?.visitorsToday ?? 0} today
+            </span>
+          </div>
+        </div>
+        {feed?.recent?.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-[rgb(var(--bg-subtle))] text-left text-xs text-[rgb(var(--text-muted))]">
+                <tr>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">Page</th>
+                  <th className="px-5 py-3 font-semibold">Device</th>
+                  <th className="px-5 py-3 font-semibold">Source</th>
+                  <th className="px-5 py-3 font-semibold">Views</th>
+                  <th className="px-5 py-3 font-semibold">Last activity</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[rgb(var(--border))]">
+                {feed.recent.slice(0, 10).map((visitor) => (
+                  <tr key={visitor.visitorId} className="hover:bg-[rgb(var(--bg-subtle))]">
+                    <td className="px-5 py-3">
+                      <span className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold",
+                        visitor.online
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                          : "bg-[rgb(var(--bg-subtle))] text-[rgb(var(--text-muted))]"
+                      )}>
+                        <span className={cn("h-1.5 w-1.5 rounded-full", visitor.online ? "bg-emerald-500" : "bg-gray-400")} />
+                        {visitor.online ? "Online" : "Seen"}
+                      </span>
+                    </td>
+                    <td className="max-w-[260px] truncate px-5 py-3 font-medium">{visitor.page}</td>
+                    <td className="px-5 py-3 text-[rgb(var(--text-muted))]">
+                      {visitor.device} · {visitor.browser}
+                    </td>
+                    <td className="px-5 py-3 text-[rgb(var(--text-muted))]">{visitor.source}</td>
+                    <td className="px-5 py-3 font-semibold tabular-nums">{visitor.pageViews}</td>
+                    <td className="px-5 py-3 text-[rgb(var(--text-muted))]">
+                      {new Date(visitor.lastVisit).toLocaleTimeString("en-US", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="px-5 py-8 text-center text-sm text-[rgb(var(--text-muted))]">
+            {loading ? "Loading visitor activity…" : "No reader activity recorded today yet."}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Page views">
+          {loading && !snapshot ? (
+            <div className="flex h-[200px] items-center justify-center text-sm text-[rgb(var(--text-muted))]">
+              Loading page views…
+            </div>
+          ) : (
+            <AreaChart data={pageViewChartData} color="#2563eb" />
+          )}
+          <p className="mt-3 text-xs text-[rgb(var(--text-muted))]">
+            Recorded page views per {range === "today" ? "hour" : range === "12m" ? "month" : "day"}.
+          </p>
+        </ChartCard>
+        <ChartCard title="Browsers">
+          <RankedBars
+            data={(snapshot?.browsers ?? []).map((r) => ({ label: r.label, value: r.pageViews }))}
+            color="#7c3aed"
+            unit="views"
+          />
         </ChartCard>
       </div>
 

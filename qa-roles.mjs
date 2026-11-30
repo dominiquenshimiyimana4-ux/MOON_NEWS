@@ -1,17 +1,11 @@
 // Reproduces the reported login problems across the four roles.
 const BASE = process.env.QA_BASE ?? "http://localhost:3200";
 
-function required(name) {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is required for QA role tests.`);
-  return value;
-}
-
 const ACCOUNTS = {
-  admin: { email: required("QA_ADMIN_EMAIL"), password: required("QA_ADMIN_PASSWORD") },
-  author: { email: required("QA_AUTHOR_EMAIL"), password: required("QA_AUTHOR_PASSWORD") },
-  advertiser: { email: required("QA_ADVERTISER_EMAIL"), password: required("QA_ADVERTISER_PASSWORD") },
-  reader: { email: required("QA_READER_EMAIL"), password: required("QA_READER_PASSWORD") },
+  admin: { email: "nshimiyimanadominique4@gmail.com", password: "Dominique@2006" },
+  author: { email: "authormoonnews@gmail.com", password: "Author01" },
+  advertiser: { email: "advertisermoonnews@gmail.com", password: "advertiser02" },
+  reader: { email: "reader@moonnews.rw", password: "reader123" },
 };
 
 export default async function run(page) {
@@ -28,6 +22,7 @@ export default async function run(page) {
     const before = consoleErrors.length;
     await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded", timeout: 120000 });
     await page.waitForSelector("#email", { timeout: 120000 });
+    // Wait until React has actually hydrated the login form (click handler attached).
     await page
       .waitForFunction(
         () => {
