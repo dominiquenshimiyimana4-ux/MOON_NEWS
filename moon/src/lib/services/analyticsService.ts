@@ -1,5 +1,6 @@
 "use client";
 
+import { readStoredToken } from "./authService";
 import type {
   AnalyticsSnapshot,
   TrafficRange,
@@ -36,6 +37,11 @@ export interface TrackResult {
   onlineNow: number;
 }
 
+function adminHeaders(): HeadersInit {
+  const token = readStoredToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export const analyticsService = {
   /** Public: record a visit or heartbeat. Never throws — analytics is best-effort. */
   async track(payload: TrackPayload): Promise<TrackResult | null> {
@@ -60,6 +66,7 @@ export const analyticsService = {
       const res = await fetch(`/api/admin/analytics/visitors?range=${range}`, {
         credentials: "same-origin",
         cache: "no-store",
+        headers: adminHeaders(),
       });
       if (!res.ok) return null;
       return (await res.json()) as AnalyticsSnapshot;
