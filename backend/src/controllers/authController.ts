@@ -35,6 +35,8 @@ const RESERVED_ADMIN_EMAILS = [
 ].map((email) => email.trim().toLowerCase());
 
 export interface AuthResponse {
+  /** Short-lived access token used by the same-origin analytics guard. */
+  token: string;
   user: {
     id: string;
     name: string;
@@ -93,6 +95,7 @@ export const authController = {
           role: user.role,
           createdAt: user.createdAt.toISOString(),
         },
+        token,
       };
 
       res.json(response);
@@ -156,6 +159,7 @@ export const authController = {
           role: newUser.role,
           createdAt: newUser.createdAt.toISOString(),
         },
+        token,
       };
 
       res.status(201).json(response);
