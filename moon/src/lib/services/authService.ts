@@ -7,6 +7,7 @@ import {
 import { api, hasBackend } from "./api";
 
 const USER_KEY = "moon_news_user";
+const TOKEN_KEY = "moon_news_token";
 
 export interface LoginPayload {
   email: string;
@@ -23,6 +24,7 @@ export interface RegisterPayload {
 
 export interface AuthResponse {
   user: User;
+  token?: string;
 }
 
 export const roleLabels: Record<UserRole, string> = {
@@ -64,10 +66,24 @@ export function readStoredUser(): User | null {
   }
 }
 
-function storeUser(user: User | null) {
+export function readStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeAuth(user: User | null, token?: string) {
   if (typeof window === "undefined") return;
-  if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
-  else window.localStorage.removeItem(USER_KEY);
+  if (user) {
+    window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    window.localStorage.removeItem(USER_KEY);
+    window.localStorage.removeItem(TOKEN_KEY);
+  }
 }
 
 export const authService = {
@@ -76,7 +92,7 @@ export const authService = {
       throw new Error("Sign-in is unavailable because the authentication service is not configured.");
     }
     const res = await api.post<AuthResponse>("/api/auth/login", { email, password });
-    storeUser(res.user);
+    storeAuth(res.user, res.token);
     return res;
   },
 
@@ -105,7 +121,7 @@ export const authService = {
 
   async logout(): Promise<void> {
     if (hasBackend) await api.post("/api/auth/logout").catch(() => undefined);
-    storeUser(null);
+    storeAuth(null);
   },
 
   currentUser(): User | null {
