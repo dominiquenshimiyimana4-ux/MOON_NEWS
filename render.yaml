@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     buildCommand: npm install && npm run build
     startCommand: npm start
     envVars:
