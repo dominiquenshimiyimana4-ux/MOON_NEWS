@@ -113,7 +113,7 @@ export const authService = {
         password,
         role,
       });
-      storeUser(res.user);
+      storeAuth(res.user, res.token);
       return res;
     }
     throw new Error("Registration is unavailable because the authentication service is not configured.");
