@@ -16,11 +16,16 @@ export async function requireAdmin(req: NextRequest): Promise<GuardResult> {
   if (!backendUrl) return { ok: false, status: 503, error: "Authentication service unavailable." };
 
   const cookie = req.headers.get("cookie");
-  if (!cookie) return { ok: false, status: 401, error: "Authentication required." };
+  const authorization = req.headers.get("authorization");
+  if (!cookie && !authorization) return { ok: false, status: 401, error: "Authentication required." };
 
   try {
+    const headers = new Headers();
+    if (cookie) headers.set("cookie", cookie);
+    if (authorization) headers.set("authorization", authorization);
+
     const response = await fetch(`${backendUrl}/api/users/profile`, {
-      headers: { cookie },
+      headers,
       cache: "no-store",
     });
     if (!response.ok) return { ok: false, status: response.status, error: "Authentication required." };
