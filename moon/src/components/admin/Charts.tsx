@@ -46,7 +46,15 @@ export function AreaChart({
   const w = 600;
   const h = height;
   const pad = 8;
-  const max = Math.max(...data.map((d) => d.value));
+  if (data.length === 0) {
+    return (
+      <div className="flex h-[200px] items-center justify-center text-sm text-[rgb(var(--text-muted))]">
+        No data yet.
+      </div>
+    );
+  }
+
+  const max = Math.max(1, ...data.map((d) => d.value));
   const min = Math.min(...data.map((d) => d.value));
   const range = max - min || 1;
   const step = (w - pad * 2) / Math.max(1, data.length - 1);
@@ -56,7 +64,9 @@ export function AreaChart({
     return [x, y] as const;
   });
   const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
-  const area = `${line} L${points[points.length - 1][0]},${h - 20} L${points[0][0]},${h - 20} Z`;
+  const lastPoint = points[points.length - 1];
+  const firstPoint = points[0];
+  const area = `${line} L${lastPoint[0]},${h - 20} L${firstPoint[0]},${h - 20} Z`;
 
   return (
     <div>
