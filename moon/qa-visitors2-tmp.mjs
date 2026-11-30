@@ -6,8 +6,12 @@
 //
 // Run: node <skill>/browser.mjs http://localhost:3000/login --script ./qa-visitors2.mjs
 const BASE = "http://localhost:3001";
-const ADMIN_EMAIL = "nshimiyimanadominique4@gmail.com";
-const ADMIN_PASSWORD = "Dominique@2006";
+const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.QA_ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  throw new Error("QA_ADMIN_EMAIL and QA_ADMIN_PASSWORD are required for this QA script.");
+}
 
 export default async function run(page, ui) {
   const out = {};

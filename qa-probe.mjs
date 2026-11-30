@@ -1,9 +1,19 @@
+const READER_EMAIL = process.env.QA_READER_EMAIL;
+const READER_PASSWORD = process.env.QA_READER_PASSWORD;
+
+function requireCredential(value, name) {
+  if (!value) throw new Error(`${name} is required for this QA script.`);
+  return value;
+}
+
 export default async function run(page, ui) {
+  const readerEmail = requireCredential(READER_EMAIL, "QA_READER_EMAIL");
+  const readerPassword = requireCredential(READER_PASSWORD, "QA_READER_PASSWORD");
   const errs = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   await page.waitForSelector("#email", { timeout: 60000 });
-  await page.fill("#email", "reader@moonnews.rw");
-  await page.fill("#password", "reader123");
+  await page.fill("#email", readerEmail);
+  await page.fill("#password", readerPassword);
   await page.locator('form button[type="submit"].w-full').click();
   for (let i = 0; i < 20; i++) {
     await page.waitForTimeout(500);

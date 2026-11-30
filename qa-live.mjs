@@ -1,6 +1,20 @@
 // End-to-end check of the "reader asks to go live → admin approves" flow.
+const READER_EMAIL = process.env.QA_READER_EMAIL;
+const READER_PASSWORD = process.env.QA_READER_PASSWORD;
+const ADMIN_EMAIL = process.env.QA_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.QA_ADMIN_PASSWORD;
+
+function required(value, name) {
+  if (!value) throw new Error(`${name} is required for QA live-flow tests.`);
+  return value;
+}
+
 export default async function run(page, ui) {
   const base = process.env.QA_BASE ?? "http://localhost:3000";
+  const readerEmail = required(READER_EMAIL, "QA_READER_EMAIL");
+  const readerPassword = required(READER_PASSWORD, "QA_READER_PASSWORD");
+  const adminEmail = required(ADMIN_EMAIL, "QA_ADMIN_EMAIL");
+  const adminPassword = required(ADMIN_PASSWORD, "QA_ADMIN_PASSWORD");
   const out = {};
 
   const signIn = async (email, password) => {
@@ -31,7 +45,7 @@ export default async function run(page, ui) {
   });
 
   // 1. Reader signs in.
-  out.readerLogin = await signIn("reader@moonnews.rw", "reader123");
+  out.readerLogin = await signIn(readerEmail, readerPassword);
 
   // 2. Reader opens the Live page and requests to go live.
   await page.goto(`${base}/live`, { waitUntil: "domcontentloaded" });
@@ -66,7 +80,7 @@ export default async function run(page, ui) {
 
   // 3. Admin signs in and reviews the queue.
   await page.evaluate(() => localStorage.removeItem("moon_news_user"));
-  out.adminLogin = await signIn("dominiquenshimiyimana4@gmail.com", "Dominique@2006");
+  out.adminLogin = await signIn(adminEmail, adminPassword);
   await page.goto(`${base}/admin/live-requests`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("text=Live Requests", { timeout: 60000 });
   await page.waitForTimeout(800);
