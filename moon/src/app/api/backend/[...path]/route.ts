@@ -6,7 +6,7 @@ const BACKEND_URL = process.env.BACKEND_API_URL?.trim().replace(/\/+$/, "") ?? "
 
 function backendUrl(req: NextRequest, path: string[]): string {
   if (!BACKEND_URL) throw new Error("BACKEND_API_URL is not configured.");
-  const url = new URL(`${BACKEND_URL}/api/${path.join("/")}`);
+  // Client service paths already include the leading "/api" segment. The catch-all\n  // route receives that segment in `path`, so remove it before adding the backend\n  // API prefix; otherwise requests incorrectly go to /api/api/... and login\n  // cannot set the session cookie. Also accept paths without the prefix.\n  const apiPath = path[0] === "api" ? path.slice(1) : path;\n  const url = new URL(`${BACKEND_URL}/api/${apiPath.join("/")}`);
   req.nextUrl.searchParams.forEach((value, key) => url.searchParams.append(key, value));
   return url.toString();
 }
