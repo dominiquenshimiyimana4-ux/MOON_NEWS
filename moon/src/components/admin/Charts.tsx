@@ -10,14 +10,15 @@ export function BarChart({
   color = "#4c2fd0",
   height = 180,
 }: {
-  data: { label: string; value: number }[];
+  data?: { label: string; value: number }[];
   color?: string;
   height?: number;
 }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
+  const safeData = Array.isArray(data) ? data.filter((d) => d && typeof d.label === "string" && Number.isFinite(d.value)) : [];
+  const max = Math.max(1, ...safeData.map((d) => d.value));
   return (
     <div className="flex items-end gap-2" style={{ height }}>
-      {data.map((d) => (
+      {safeData.map((d) => (
         <div key={d.label} className="group flex flex-1 flex-col items-center justify-end gap-1">
           <span className="text-[10px] font-semibold text-[rgb(var(--text-muted))] opacity-0 transition-opacity group-hover:opacity-100">
             {d.value}
@@ -38,15 +39,16 @@ export function AreaChart({
   color = "#4c2fd0",
   height = 200,
 }: {
-  data: { label: string; value: number }[];
+  data?: { label: string; value: number }[];
   color?: string;
   height?: number;
 }) {
+  const safeData = Array.isArray(data) ? data.filter((d) => d && typeof d.label === "string" && Number.isFinite(d.value)) : [];
   const id = useId().replace(/:/g, "");
   const w = 600;
   const h = height;
   const pad = 8;
-  if (data.length === 0) {
+  if (safeData.length === 0) {
     return (
       <div className="flex h-[200px] items-center justify-center text-sm text-[rgb(var(--text-muted))]">
         No data yet.
@@ -54,18 +56,32 @@ export function AreaChart({
     );
   }
 
-  const max = Math.max(1, ...data.map((d) => d.value));
-  const min = Math.min(...data.map((d) => d.value));
+  const max = Math.max(1, ...safeData.map((d) => d.value));
+  const min = Math.min(...safeData.map((d) => d.value));
   const range = max - min || 1;
-  const step = (w - pad * 2) / Math.max(1, data.length - 1);
-  const points = data.map((d, i) => {
+  const step = (w - pad * 2) / Math.max(1, safeData.length - 1);
+  const points = safeData.map((d, i) => {
     const x = pad + i * step;
     const y = pad + (1 - (d.value - min) / range) * (h - pad * 2 - 20);
     return [x, y] as const;
   });
+  if (points.length === 0) {
+    return (
+      <div className="flex h-[200px] items-center justify-center text-sm text-[rgb(var(--text-muted))]">
+        No data yet.
+      </div>
+    );
+  }
   const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
-  const lastPoint = points[points.length - 1];
+  const lastPoint = points.at(-1);
   const firstPoint = points[0];
+  if (!lastPoint || !firstPoint) {
+    return (
+      <div className="flex h-[200px] items-center justify-center text-sm text-[rgb(var(--text-muted))]">
+        No data yet.
+      </div>
+    );
+  }
   const area = `${line} L${lastPoint[0]},${h - 20} L${firstPoint[0]},${h - 20} Z`;
 
   return (
@@ -84,7 +100,7 @@ export function AreaChart({
         ))}
       </svg>
       <div className="mt-1 flex justify-between text-[10px] text-[rgb(var(--text-muted))]">
-        {data.map((d, i) => (
+        {safeData.map((d, i) => (
           <span key={d.label} className={cn(i % 2 === 1 && "hidden sm:inline")}>{d.label}</span>
         ))}
       </div>
@@ -127,7 +143,7 @@ export function DonutChart({
         })}
       </svg>
       <ul className="space-y-1.5 text-sm">
-        {data.map((d) => (
+        {safeData.map((d) => (
           <li key={d.label} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
             <span className="text-[rgb(var(--text-muted))]">{d.label}</span>
@@ -145,12 +161,13 @@ export function RankedBars({
   color = "#4c2fd0",
   unit = "views",
 }: {
-  data: { label: string; value: number }[];
+  data?: { label: string; value: number }[];
   color?: string;
   unit?: string;
 }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  if (data.length === 0) {
+  const safeData = Array.isArray(data) ? data.filter((d) => d && typeof d.label === "string" && Number.isFinite(d.value)) : [];
+  const max = Math.max(1, ...safeData.map((d) => d.value));
+  if (safeData.length === 0) {
     return <p className="py-6 text-center text-sm text-[rgb(var(--text-muted))]">No data yet.</p>;
   }
   return (
