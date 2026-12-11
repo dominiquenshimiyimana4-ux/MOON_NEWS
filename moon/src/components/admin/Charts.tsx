@@ -112,10 +112,11 @@ export function DonutChart({
   data,
   size = 180,
 }: {
-  data: { label: string; value: number; color: string }[];
+  data?: { label: string; value: number; color: string }[];
   size?: number;
 }) {
-  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  const safeData = Array.isArray(data) ? data.filter((d) => d && typeof d.label === "string" && Number.isFinite(d.value) && typeof d.color === "string") : [];
+  const total = safeData.reduce((s, d) => s + d.value, 0) || 1;
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -123,7 +124,7 @@ export function DonutChart({
   return (
     <div className="flex flex-wrap items-center gap-6">
       <svg width={size} height={size} viewBox="0 0 160 160" className="-rotate-90">
-        {data.map((d) => {
+        {safeData.map((d) => {
           const len = (d.value / total) * circumference;
           const el = (
             <circle
@@ -172,7 +173,7 @@ export function RankedBars({
   }
   return (
     <ul className="space-y-3">
-      {data.map((d) => (
+      {safeData.map((d) => (
         <li key={d.label}>
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
             <span className="truncate">{d.label}</span>
