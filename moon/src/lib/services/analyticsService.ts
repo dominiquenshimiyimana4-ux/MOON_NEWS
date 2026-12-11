@@ -1,6 +1,5 @@
 "use client";
 
-import { readStoredToken } from "./authService";
 import type {
   AnalyticsSnapshot,
   TrafficRange,
@@ -13,9 +12,8 @@ import type {
  * Client for the visitor-analytics API.
  *
  * Ingestion (`track`) is public — the visitor tracker calls it. All reporting
- * endpoints require an admin token, which is stored in an HTTP-only cookie.
- * Requests go to the app's own `/api/*` routes with credentials, which the
- * backend uses to authenticate.
+ * endpoints require the HTTP-only session cookie. Same-origin requests send
+ * that cookie automatically; server routes verify it against the backend.
  */
 
 export interface TrackPayload {
@@ -37,10 +35,6 @@ export interface TrackResult {
   onlineNow: number;
 }
 
-function adminHeaders(): HeadersInit {
-  const token = readStoredToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
 
 export const analyticsService = {
   /** Public: record a visit or heartbeat. Never throws — analytics is best-effort. */
@@ -66,7 +60,6 @@ export const analyticsService = {
       const res = await fetch(`/api/admin/analytics/visitors?range=${range}`, {
         credentials: "same-origin",
         cache: "no-store",
-        headers: adminHeaders(),
       });
       if (!res.ok) return null;
       return (await res.json()) as AnalyticsSnapshot;
