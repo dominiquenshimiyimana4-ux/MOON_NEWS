@@ -37,11 +37,11 @@ export default function AdminAnalyticsPage() {
   // Traffic series -> chart data (visitors). Page views shown as a second line
   // label inside the same chart card.
   const visitorChartData = useMemo(
-    () => (snapshot?.traffic.points ?? []).map((p) => ({ label: p.label, value: p.visitors })),
+    () => (Array.isArray(snapshot?.traffic?.points) ? snapshot.traffic.points : []).filter((p) => p && typeof p.label === "string" && Number.isFinite(p.visitors)).map((p) => ({ label: p.label, value: p.visitors })),
     [snapshot]
   );
   const pageViewChartData = useMemo(
-    () => (snapshot?.traffic.points ?? []).map((p) => ({ label: p.label, value: p.pageViews })),
+    () => (Array.isArray(snapshot?.traffic?.points) ? snapshot.traffic.points : []).filter((p) => p && typeof p.label === "string" && Number.isFinite(p.pageViews)).map((p) => ({ label: p.label, value: p.pageViews })),
     [snapshot]
   );
 
