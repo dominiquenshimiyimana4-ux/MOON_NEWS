@@ -74,7 +74,6 @@ export const analyticsService = {
       const res = await fetch("/api/admin/analytics/online", {
         credentials: "same-origin",
         cache: "no-store",
-        headers: adminHeaders(),
       });
       if (!res.ok) return null;
       return (await res.json()) as VisitorFeed & { at: string };
@@ -89,7 +88,6 @@ export const analyticsService = {
       const res = await fetch(`/api/admin/analytics/daily?range=${range}`, {
         credentials: "same-origin",
         cache: "no-store",
-        headers: adminHeaders(),
       });
       if (!res.ok) return null;
       return (await res.json()) as TrafficSeries;
