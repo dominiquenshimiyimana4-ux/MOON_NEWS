@@ -1,7 +1,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 
-export const ADMIN_ANALYTICS_ROLES = ["admin", "editor"] as const;
+export const ADMIN_ANALYTICS_ROLES = ["admin", "editor", "journalist"] as const;
 
 export interface GuardResult {
   ok: boolean;
