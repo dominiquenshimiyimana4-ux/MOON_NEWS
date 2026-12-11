@@ -156,7 +156,6 @@ export const authController = {
           role: newUser.role,
           createdAt: newUser.createdAt.toISOString(),
         },
-        token,
       };
 
       res.status(201).json(response);
