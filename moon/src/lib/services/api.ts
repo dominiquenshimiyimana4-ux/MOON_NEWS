@@ -32,15 +32,8 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, query, headers, ...rest } = options;
-  const token =
-    typeof window !== "undefined"
-      ? window.localStorage.getItem("moon_news_token")
-      : null;
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Content-Type", "application/json");
-  if (token && !requestHeaders.has("Authorization")) {
-    requestHeaders.set("Authorization", `Bearer ${token}`);
-  }
 
   const res = await fetch(buildUrl(path, query), {
     ...rest,
