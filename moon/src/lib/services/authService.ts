@@ -67,6 +67,8 @@ export function readStoredUser(): User | null {
 
 function storeAuth(user: User | null) {
   if (typeof window === "undefined") return;
+  // Remove the legacy JavaScript-readable token; authentication now uses the HTTP-only cookie.
+  window.localStorage.removeItem("moon_news_token");
   if (user) {
     window.localStorage.setItem(USER_KEY, JSON.stringify(user));
   } else {
